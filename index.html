@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Expense Tracker</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}"
+    defer></script>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>Personal Expense Tracker</h1>
+        <p>Manage your money wisely!</p>
+    </header>
+
+
+    <div class="container">
+
+        <!-- Summary Cards -->
+
+        <section class="summary">
+
+            <div class="card">
+                <h3>Total Expenses (This Month)</h3>
+                <h2>₹ {{ "%.2f"|format(total_expenses) }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Monthly Budget</h3>
+                <h2>₹ {{ "%.2f"|format(monthly_budget) }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Remaining Balance</h3>
+                <h2>₹ {{ "%.2f"|format(remaining_balance) }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- Budget Section -->
+
+        <section class="expense-form">
+
+            <h2>Set Monthly Budget</h2>
+
+            <form action="/set_budget" method="POST">
+
+                <input
+                    type="number"
+                    name="budget"
+                    placeholder="Enter your monthly budget"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+                <button type="submit">Update Budget</button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Add Expense Section -->
+
+        <section class="expense-form">
+
+            <h2>Add New Expense</h2>
+
+            <form action="/add_expense" method="POST">
+
+                <input
+                    type="text"
+                    name="title"
+                    placeholder="Expense Title"
+                    required
+                >
+
+                <input
+                    type="number"
+                    name="amount"
+                    placeholder="Amount (₹)"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+
+                <select name="category" required>
+
+                    <option value="">Select Category</option>
+
+                    <option value="Food">Food</option>
+
+                    <option value="Travel">Travel</option>
+
+                    <option value="Shopping">Shopping</option>
+
+                    <option value="Bills">Bills</option>
+
+                    <option value="Other">Other</option>
+
+                </select>
+
+                <input
+                    type="date"
+                    name="date"
+                    value="{{ '' }}"
+                    id="expenseDate"
+                    required
+                >
+
+                <button type="submit">Add Expense</button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Transactions Section -->
+
+        <section class="transactions">
+
+            <h2>Recent Transactions</h2>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Title</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for expense in transactions %}
+
+                    <tr>
+
+                        <td>{{ expense.title }}</td>
+
+                        <td>₹ {{ "%.2f"|format(expense.amount) }}</td>
+
+                        <td>{{ expense.category }}</td>
+
+                        <td>{{ expense.date }}</td>
+
+                        <td>
+
+                            <form
+                                action="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                                method="POST"
+                                class="delete-form"
+                                onsubmit="return confirm('Delete this expense?');"
+                            >
+
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No expenses added yet!
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </div>
+
+</body>
+
+</html>
